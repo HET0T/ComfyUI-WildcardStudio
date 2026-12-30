@@ -1,0 +1,29 @@
+[project]
+name = "wildcard-studio"
+description = "A ComfyUI node for searching wildcard folders, composing prompts around wildcard chips, and rolling random wildcard groups by seed."
+version = "0.1.0"
+license = { file = "LICENSE" }
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["comfyui", "wildcards", "prompt", "random", "seed"]
+classifiers = [
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "License :: OSI Approved :: MIT License",
+]
+
+[project.urls]
+Repository = "https://github.com/HET0T/ComfyUI-WildcardStudio"
+Documentation = "https://github.com/HET0T/ComfyUI-WildcardStudio#readme"
+"Bug Tracker" = "https://github.com/HET0T/ComfyUI-WildcardStudio/issues"
+
+# Metadata used by the Comfy Registry and ComfyUI-Manager.
+[tool.comfy]
+PublisherId = "het0t"
+DisplayName = "Wildcard Studio"
+Icon = "https://raw.githubusercontent.com/HET0T/ComfyUI-WildcardStudio/main/docs/icon.png"
+Banner = "https://raw.githubusercontent.com/HET0T/ComfyUI-WildcardStudio/main/docs/banner.png"

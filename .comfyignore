@@ -1,0 +1,6 @@
+# Files kept in git for development/documentation, but not needed at runtime.
+docs/
+tests/
+.github/
+PUBLISHING.md
+CHANGELOG.md
