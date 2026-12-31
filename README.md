@@ -7,6 +7,8 @@ A single ComfyUI node for searching wildcard files, writing a prompt, and buildi
 
 ![Wildcard Studio](docs/banner.png)
 
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/het0t)
+
 ## Installation
 
 Clone this repository into your `ComfyUI/custom_nodes` folder:
