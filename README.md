@@ -1,135 +1,108 @@
 # Wildcard Studio for ComfyUI
 
+Build prompts with **random groups** that choose between phrases and wildcard files. Reroll the seed, see what each group picked, and copy the final prompt or send it to a text encoder without generating a test image.
+
 [![Tests](https://github.com/HET0T/ComfyUI-WildcardStudio/actions/workflows/tests.yml/badge.svg)](https://github.com/HET0T/ComfyUI-WildcardStudio/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A single ComfyUI node for searching wildcard files, writing a prompt, and building random groups that pick one option from the seed.
+![Wildcard Studio prompt editor and wildcard browser](docs/banner.png)
 
-![Wildcard Studio](docs/banner.png)
+[![Support Wildcard Studio on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/het0t)
 
-[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/het0t)
+[Install](#installation) · [Random groups](#random-groups) · [Use your files](#use-your-wildcard-files) · [Report an issue](https://github.com/HET0T/ComfyUI-WildcardStudio/issues)
 
 ## Installation
 
-Clone this repository into your `ComfyUI/custom_nodes` folder:
+From the directory containing your `ComfyUI` folder, run these commands.
 
 ```bash
 cd ComfyUI/custom_nodes
 git clone https://github.com/HET0T/ComfyUI-WildcardStudio.git
 ```
 
-Restart ComfyUI, then add **Wildcard Studio** (category `text/wildcards`). No extra pip packages are required; YAML wildcard support uses the PyYAML package that ships with ComfyUI.
+Restart ComfyUI and search for **Wildcard Studio** under `text/wildcards`. Connect the node’s `prompt` output to a text input that accepts a `STRING`, or use **Copy** to take the result elsewhere.
 
-Tested with ComfyUI 0.45.0 and frontend 1.59.1. The node requires a ComfyUI version with DOM widget support and Python 3.10 or newer.
+Requires Python 3.10+ and a ComfyUI frontend with DOM widget support. Tested with ComfyUI 0.45.0 and frontend 1.59.1. YAML support uses PyYAML, included with ComfyUI.
 
-See [PUBLISHING.md](PUBLISHING.md) for the Comfy Registry release checklist.
+## Random groups
 
-## What it does
+A group marks one spot in your prompt where you want **one of several options**. Everything you type around it stays in place. Use separate groups for choices you want to combine, such as a location and a lighting style. Put choices in the same group when you want only one of them.
 
-- **Searchable wildcard library** — search the selected folder's wildcards by key, path, and sample content. Select a result to preview its first lines, then insert it. Long result lists load more rows automatically as you scroll, so every match stays reachable.
-- **Type and insert together** — type normal prompt text and drop wildcard chips anywhere in the prompt. Typing `__` opens an autocomplete list. Typing a complete token such as `__lens/all__` converts it into a chip automatically.
-- **Random groups** — create a group, add as many wildcards and plain-text options as you like, and place the group anywhere in the prompt. Every run picks exactly one option using the node's `seed`.
-- **Live resolved preview** — shows the exact prompt text that will leave the node, including which options groups rolled. `Reroll seed` picks a new seed; `Copy` copies the resolved prompt.
-- **Saved prompts** — save the current prompt with its text, individual wildcard chips, and every random group (with all its options and names). Load, overwrite, rename, or delete saved prompts later; they survive page reloads in the same browser profile.
-- **Manual folder selection** — nothing is scanned until you choose a folder. The built-in folder picker starts at the ComfyUI root, offers suggested wildcard folders, and lets you browse or type any path. Only the selected folder is indexed, and the choice is saved in the workflow.
-- **Resizable layout** — drag any corner to resize in both directions. The panel follows the node width and height, and on narrow widths the prompt and wildcard columns stack with scrolling.
+![Random group editor with text options and wildcard search](docs/group-editor.png)
 
-## Where it lives
+### Create a group
 
-| Item | Value |
+1. Click in the prompt where the choice should appear, then click **New random group**.
+2. Give the group an optional name, such as **Lighting**. The name helps you identify the group in the editor and preview. It stays out of the finished prompt.
+3. Type a phrase and click **Add text**. Repeat for each alternative. Text-only groups work without a wildcard folder.
+4. To include a wildcard, [choose a library](#use-your-wildcard-files) first. Search inside the group editor and click **+ Add** beside each file you want. You can mix text and wildcards in the same group.
+5. Click **Save group**. The group appears as a single chip at the cursor. Click it again to add or remove options.
+
+### How the roll works
+
+The seed picks one option from each group. If it picks a phrase, that phrase goes into the prompt. If it picks a wildcard, the node then draws a choice from that wildcard.
+
+For example, a **Lighting** group with `soft daylight` and a wildcard containing 100 lines still has just **two options**. The file gets one slot in the group, regardless of how many lines it contains.
+
+Check **Rolled** to see which option each group picked. The preview shows the final text after wildcard expansion. Click **↻ Reroll seed** to try another combination without running the workflow.
+
+Each group uses its own ID and the node’s seed. With the same seed and options, editing surrounding text leaves the group’s pick unchanged. A new seed can still pick the same option.
+
+## Use your wildcard files
+
+1. Click **Choose wildcard folder…**. Browse, pick a suggestion, or enter a path and press **Go**. Confirm with **Use this folder**.
+2. Search by name, path, or sample text. Click a result to preview its contents, then double-click it or press **Insert wildcard**.
+3. Type around the inserted wildcard, or type `__` anywhere in your prompt to open autocomplete.
+
+![Choosing a wildcard library](docs/folder-picker.png)
+
+### File formats
+
+- **TXT** — Write one choice per line. Blank lines and lines starting with `#` are ignored. A file named `Lighting/Soft Light.txt` becomes `__lighting/soft-light__`.
+- **YAML / YML** — Nested keys form the wildcard name. A list under `sets` → `colors` becomes `__sets/colors__`.
+
+Choices can contain other wildcard references or alternatives in braces. The resolver detects cycles and limits nesting depth. Click **↻** in the node header to rescan after editing files.
+
+### Folder access
+
+The node indexes the folder you choose and its subfolders. You can select a linked folder directly. Recursive scans skip linked subdirectories. The workflow saves the folder path, so you may need to select a new folder on another machine.
+
+> **Shared servers** — The picker browses the computer running ComfyUI. Anyone who can access the node’s endpoints can browse folders and preview TXT and YAML files that ComfyUI can read. On shared hosts, run ComfyUI under an account with limited file access.
+
+## Save and reuse prompts
+
+Click **Save prompt**, enter a name, and press **Save**. Open **Saved** to load, overwrite, or delete a prompt. Loading replaces the current editor contents and refreshes the preview. Wildcards and groups stay editable.
+
+Saved prompts live in the current browser profile. The workflow separately stores the prompt currently in the node and its library path.
+
+![Saved prompts dialog](docs/saved-prompts.png)
+
+## Editor shortcuts
+
+| Action | Shortcut |
 | --- | --- |
-| Repository | `https://github.com/HET0T/ComfyUI-WildcardStudio` |
-| Install folder | `ComfyUI/custom_nodes/ComfyUI-WildcardStudio` |
-| Node class | `WildcardPromptStudio` |
-| Node title | `Wildcard Studio` |
-| Menu category | `text/wildcards` |
-| Inputs | `seed` (INT), `prompt_json` (hidden prompt data), `wildcard_folder` (hidden folder path) |
-| Output | `prompt` (STRING) |
+| Open wildcard suggestions | Type `__` |
+| Move through suggestions | ↑ or ↓ |
+| Insert the highlighted suggestion | Enter or Tab |
+| Close suggestions | Esc |
+| Insert a line break outside autocomplete | Enter |
+| Remove a wildcard or group | Backspace, Delete, or the × on the chip |
 
-Connect `prompt` to any text encoder or prompt input.
+You can also paste prompts containing `__wildcard__` references. Drag a corner to resize the node. At narrow widths the editor and library stack vertically.
 
-## Quick start
+## Troubleshooting
 
-1. Add **Wildcard Studio** to the workflow. No wildcard folder is selected yet, so nothing is scanned.
-2. Click **Choose wildcard folder…** (or the folder button at the top of the Wildcards panel). Pick a folder from the suggestions, browse to it, or type its path and press **Go**, then press **Use this folder**.
-3. Click the prompt box and type your base prompt, for example `masterpiece, `.
-4. In the **Wildcards** panel on the right, search for a wildcard, for example `hair-style/all`.
-5. Click the result to preview it, then press **Insert wildcard** (or double-click the result). You can also type `__hair` in the prompt and press `Enter` on a suggestion.
-6. To add a random group, press **New random group**. Search for wildcards in the group editor and click **+ Add** for each one you want. The group picker lists every match — scroll its result list to load the rest, with the loaded/total count shown above it. You can also add plain-text options and give the group a name.
-7. Press **Save group**. Place it at the cursor (or append it if there is no cursor position), then keep typing around it.
-8. Press **Save prompt** to keep the whole prompt (text, individual wildcards, and groups). Give it a name and press **Save**. Open **Saved** later to load, overwrite, or delete it.
-9. Set `seed` on the node to control the result. Click **↻ Reroll seed** to try another seed immediately.
+- **A token stays visible in the preview.** Check the warning, selected folder, and spelling. Unresolved tokens stay in the output. Rescan after adding or editing files.
+- **The prompt changes after each run.** Set the seed control to `fixed` to repeat a result with the same prompt and wildcard files.
 
-You can write plain text without choosing a folder. Groups made only of text options also resolve without a folder. Wildcard chips and `__token__` references need a selected folder; until then they stay literal and the preview shows a warning.
+## Developer reference
 
-![Folder picker](docs/folder-picker.png)
+<details>
+<summary>Node inputs, stored prompt format, HTTP endpoints and tests</summary>
 
-Click an existing group chip in the prompt to reopen the group editor.
+The node class is `WildcardPromptStudio`. Inputs are `seed` (INT), `prompt_json` and `wildcard_folder` (hidden). The output is `prompt` (STRING).
 
-![Random group editor](docs/group-editor.png)
-
-## Saving and loading prompts
-
-Press **Save prompt** in the prompt toolbar (or open **Saved** and use the form at the top of the dialog). Saved prompts keep the complete editable structure:
-
-- all typed text,
-- every individual wildcard chip,
-- every random group, including its name, ID, and all wildcard and text options in order.
-
-Loading a saved prompt replaces the editor contents with that saved structure and immediately resolves the preview again. Loading does not resolve wildcards to frozen text, so a loaded saved prompt stays fully editable and its groups continue to reroll with the seed.
-
-- Saving under an existing name asks for confirmation before replacing it.
-- Deleting asks for confirmation first.
-- Saved prompts are stored in this browser profile (`localStorage`) and remain available after closing or refreshing ComfyUI. They are separate from the workflow file, which always keeps the prompt currently in the node.
-
-![Saved prompts](docs/saved-prompts.png)
-
-## Seed behavior
-
-- The same `seed`, prompt document, and wildcard files always produce the same prompt.
-- A group's choice depends on the seed and the group's own ID, so editing plain text elsewhere in the prompt does not change which option that group picks.
-- Different seeds pick different options. With mostly two or three options, some seeds naturally land on the same one.
-- Wildcards inside a group and wildcards outside groups are also chosen deterministically from the seed.
-- ComfyUI's normal seed control-after-generate modes (`fixed`, `increment`, `randomize`, `decrement`) work as usual.
-
-## Prompt editor
-
-- Plain typing creates normal text. You can type before, between, and after wildcard/group chips — every chip keeps an editable caret slot on both sides. Click just before or after a chip (or anywhere in the empty space next to it) and start typing.
-- `Enter` inserts a line break.
-- Backspace/Delete remove chips as single units.
-- Click the `×` on a chip to remove it.
-- Click a group chip to edit its options.
-- Type `__` to open autocomplete:
-  - `↑` / `↓` move through suggestions
-  - `Enter` or `Tab` inserts the highlighted wildcard
-  - `Esc` closes autocomplete without inserting
-- Typing a complete matching token such as `__lens/all__` inserts the wildcard chip automatically.
-- Pasting text with `__wildcard__` tokens works too; those tokens are still resolved by the backend if they stay as plain text.
-
-## Wildcard library
-
-The node indexes **only the folder you select**, recursively. Suggestions in the folder picker point at common locations (`models/wildcards`, `user/wildcards`, and each installed node's `wildcards`, `custom_wildcards`, and `assets/wildcards` folders), but you can browse anywhere or enter any folder path.
-
-Supported files:
-
-- `.txt` — one choice per line. Blank lines and lines starting with `#` are ignored.
-- `.yaml` / `.yml` — nested mapping keys become wildcard keys and each leaf list becomes the choice list. Example: `sets: { colors: [red, blue] }` in `palette.yaml` inside the selected folder becomes `__sets/colors__`.
-
-Wildcard keys are relative to the selected folder: lowercased, spaces replaced with `-`, and backslashes replaced with `/`. Selecting a different folder replaces the library immediately. The selected path is stored in the hidden `wildcard_folder` widget, so it is saved with the workflow and used during execution.
-
-Press **↻** in the node header after adding or editing wildcard files outside the UI to rescan the selected folder. Use the folder button above the search box to change folders at any time.
-
-## Raw syntax
-
-The resolver understands both chips and plain text:
-
-- `__some/key__` expands that wildcard.
-- `{red | blue | green}` picks one alternative using the seed. This is useful inside wildcard files from other collections.
-- Nested references are expanded recursively with a depth limit and cycle detection.
-
-If a wildcard cannot be found, it stays as literal text and the preview shows a warning instead of silently dropping it.
-
-## Stored prompt format
+### Stored prompt format
 
 The hidden `prompt_json` widget stores a small versioned document:
 
@@ -155,7 +128,7 @@ The hidden `prompt_json` widget stores a small versioned document:
 
 Plain text passed as `prompt_json` is also accepted and treated as a raw prompt. The selected folder is stored separately in the hidden `wildcard_folder` widget.
 
-## HTTP endpoints
+### HTTP endpoints
 
 The node registers these ComfyUI routes for the UI:
 
@@ -166,7 +139,7 @@ The node registers these ComfyUI routes for the UI:
 
 The preview and the executed node use the same resolver.
 
-## Development
+### Development
 
 Run the backend unit tests (requires Python 3.10+ and PyYAML):
 
@@ -183,6 +156,19 @@ node --check web/core.js
 ```
 
 The GitHub Actions workflow in `.github/workflows/tests.yml` runs these checks on every push and pull request.
+
+See [PUBLISHING.md](PUBLISHING.md) for the release checklist.
+
+</details>
+
+## Support
+
+[Report a bug or suggest a feature](https://github.com/HET0T/ComfyUI-WildcardStudio/issues). For bugs, include your ComfyUI and frontend versions, a small example prompt, and what you expected to see.
+
+[Support Wildcard Studio on Ko-fi](https://ko-fi.com/het0t)
+
+Released under the [MIT license](LICENSE).
+
 
 ## License
 
