@@ -13,6 +13,16 @@ Build prompts with **random groups** that choose between phrases and wildcard fi
 
 ## Installation
 
+### Install via ComfyUI Manager
+
+1. Open **Manager** in ComfyUI and select **Custom Nodes Manager** (or the custom nodes list).
+2. Search for **Wildcard Studio** or `wildcard-studio`. Select the package by **het0t**.
+3. Click **Install**, then restart ComfyUI.
+
+If the node does not appear in the Manager search, use **Install via Git URL** if available and enter `https://github.com/HET0T/ComfyUI-WildcardStudio.git`, or follow the manual installation steps below.
+
+### Manual installation
+
 From the directory containing your `ComfyUI` folder, run these commands.
 
 ```bash
