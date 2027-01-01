@@ -34,6 +34,12 @@ Restart ComfyUI and search for **Wildcard Studio** under `text/wildcards`. Conne
 
 Requires Python 3.10+ and a ComfyUI frontend with DOM widget support. Tested with ComfyUI 0.45.0 and frontend 1.59.1. YAML support uses PyYAML, included with ComfyUI.
 
+## Example workflow
+
+[Download the example workflow](example_workflows/Wildcard-Studio-Example.json)
+
+A simple text-to-image workflow demonstrating how to use Wildcard Studio with random groups and editable prompts.
+
 ## Random groups
 
 A group marks one spot in your prompt where you want **one of several options**. Everything you type around it stays in place. Use separate groups for choices you want to combine, such as a location and a lighting style. Put choices in the same group when you want only one of them.
