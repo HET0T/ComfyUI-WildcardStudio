@@ -36,7 +36,7 @@ Requires Python 3.10+ and a ComfyUI frontend with DOM widget support. Tested wit
 
 ## Example workflow
 
-[Download the example workflow](example_workflows/Wildcard-Studio-Example.json)
+[Download the example workflow](https://raw.githubusercontent.com/HET0T/ComfyUI-WildcardStudio/main/example_workflows/Wildcard-Studio-Example.json)
 
 A simple text-to-image workflow demonstrating how to use Wildcard Studio with random groups and editable prompts.
 
